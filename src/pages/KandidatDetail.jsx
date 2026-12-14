@@ -24,32 +24,63 @@ export default function KandidatDetail() {
     fetchDetail();
   }, [id]);
 
-  if (loading) return <p className="status-box">Memuat detail kandidat...</p>;
+  if (loading) return <p className="status-box">Memuat profil kandidat...</p>;
   if (error) return <p className="status-box error">{error}</p>;
   if (!data) return <p className="status-box">Data kandidat tidak ditemukan.</p>;
 
   return (
-    <section className="card">
+    <section>
       <Link to="/kandidat" className="back-link">
         &larr; Kembali ke Daftar Kandidat
       </Link>
 
-      <div className="card-top" style={{ marginTop: '1rem' }}>
-        <span className="badge">No. Urut {data.noUrut}</span>
-        <span className="fakultas-tag">
-          {data.fakultasId?.kode} — {data.fakultasId?.nama}
-        </span>
-      </div>
+      <div className="card">
+        <div className="detail-header">
+          <div>
+            <div className="card-top" style={{ marginBottom: '0.5rem' }}>
+              <span className="badge">No. Urut {data.noUrut}</span>
+              <span className="fakultas-tag">
+                {data.fakultasId?.kode} &mdash; {data.fakultasId?.nama}
+              </span>
+            </div>
+            <h1 className="serif-title">{data.nama}</h1>
+            <p className="wakil" style={{ fontSize: '0.96rem' }}>
+              Calon Wakil Ketua: <strong>{data.wakil}</strong>
+            </p>
+          </div>
 
-      <h1>
-        {data.nama} &amp; {data.wakil}
-      </h1>
+          <div className="detail-stat">
+            <span>Total Pendukung</span>
+            <strong>{data.jumlahPendukung}</strong>
+          </div>
+        </div>
 
-      <div className="detail-list">
-        <p><strong>Jumlah Pendukung:</strong> {data.jumlahPendukung} suara</p>
-        <p><strong>Jalur Pengusung:</strong> {data.jalur?.join(', ') || '-'}</p>
-        <p><strong>Visi:</strong> {data.profil?.visi || '-'}</p>
-        <p><strong>Misi:</strong> {data.profil?.misi || '-'}</p>
+        <div className="detail-grid">
+          <div className="detail-panel">
+            <h3>Visi</h3>
+            <p>{data.profil?.visi || '-'}</p>
+          </div>
+
+          <div className="detail-panel">
+            <h3>Misi</h3>
+            <p>{data.profil?.misi || '-'}</p>
+          </div>
+        </div>
+
+        <div className="detail-panel">
+          <h3>Jalur Pengusung</h3>
+          <div className="tag-row" style={{ marginBottom: 0, marginTop: '0.5rem' }}>
+            {data.jalur?.length ? (
+              data.jalur.map((item, idx) => (
+                <span key={idx} className="mini-tag">
+                  {item}
+                </span>
+              ))
+            ) : (
+              <span>-</span>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
