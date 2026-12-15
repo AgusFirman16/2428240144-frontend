@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import axiosClient from '@/api/axiosClient';
+import { useAuth } from '@/context/AuthContext';
 
 export default function KandidatDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,6 +26,16 @@ export default function KandidatDetail() {
 
     fetchDetail();
   }, [id]);
+
+  const handleDelete = async () => {
+    if (!window.confirm(`Yakin ingin menghapus kandidat "${data?.nama}"?`)) return;
+    try {
+      await axiosClient.delete(`/kandidat/${id}`);
+      navigate('/kandidat');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal menghapus kandidat.');
+    }
+  };
 
   if (loading) return <p className="status-box">Memuat profil kandidat...</p>;
   if (error) return <p className="status-box error">{error}</p>;
@@ -81,6 +94,17 @@ export default function KandidatDetail() {
             )}
           </div>
         </div>
+
+        {isAuthenticated && (
+          <div className="actions" style={{ marginTop: '1.5rem' }}>
+            <Link to={`/kandidat/edit/${data._id}`} className="btn-primary">
+              Edit Kandidat
+            </Link>
+            <button type="button" onClick={handleDelete} className="btn-danger">
+              Hapus Kandidat
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

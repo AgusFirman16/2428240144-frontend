@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axiosClient from '@/api/axiosClient';
+import { useAuth } from '@/context/AuthContext';
 
 function getInitials(name = '') {
   return name
@@ -12,10 +13,12 @@ function getInitials(name = '') {
 }
 
 export default function KandidatList() {
+  const { isAuthenticated } = useAuth();
   const [kandidat, setKandidat] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -48,6 +51,20 @@ export default function KandidatList() {
     };
   }, [search]);
 
+  const handleDelete = async (id, nama) => {
+    const confirmed = window.confirm(`Yakin ingin menghapus kandidat "${nama}"?`);
+    if (!confirmed) return;
+
+    try {
+      setError('');
+      await axiosClient.delete(`/kandidat/${id}`);
+      setKandidat((prev) => prev.filter((item) => item._id !== id));
+      setFeedback(`Kandidat "${nama}" berhasil dihapus.`);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal menghapus kandidat.');
+    }
+  };
+
   return (
     <section>
       <div className="page-header">
@@ -55,15 +72,31 @@ export default function KandidatList() {
           <h1 className="serif-title">Daftar Pasangan Kandidat</h1>
           <p>Portal Pemilihan Raya Kampus &mdash; Data real-time dari endpoint GET /api/kandidat.</p>
         </div>
-        <input
-          type="text"
-          className="search-input"
-          placeholder="Cari nama calon atau no. urut..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+
+        <div className="header-tools">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Cari nama calon atau no. urut..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {isAuthenticated && (
+            <Link to="/kandidat/tambah" className="btn-primary">
+              + Tambah Kandidat
+            </Link>
+          )}
+        </div>
       </div>
 
+      {!isAuthenticated && (
+        <div className="info-banner">
+          Ingin menambah, mengedit, atau menghapus data kandidat?{' '}
+          <Link to="/login">Masuk terlebih dahulu</Link>.
+        </div>
+      )}
+
+      {feedback && <p className="status-box success">{feedback}</p>}
       {loading && <p className="status-box">Memuat data kandidat...</p>}
       {error && <p className="status-box error">{error}</p>}
 
@@ -109,9 +142,25 @@ export default function KandidatList() {
               <span className="supporter-count">
                 <strong>{item.jumlahPendukung}</strong> pendukung
               </span>
-              <Link to={`/kandidat/${item._id}`} className="btn-outline">
-                Lihat Profil
-              </Link>
+              <div className="card-actions">
+                <Link to={`/kandidat/${item._id}`} className="btn-outline btn-sm">
+                  Profil
+                </Link>
+                {isAuthenticated && (
+                  <>
+                    <Link to={`/kandidat/edit/${item._id}`} className="btn-outline btn-sm">
+                      Edit
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item._id, item.nama)}
+                      className="btn-danger btn-sm"
+                    >
+                      Hapus
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </article>
         ))}
